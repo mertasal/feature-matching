@@ -39,3 +39,24 @@ def gaussian_blur(image, sigma):
     g = g.reshape(-1, 1)
     blurred = convolve(blurred, g)
     return blurred
+
+def sobel_filter(image):
+    if image.ndim != 2:
+        raise ValueError("Input image must be a 2D array.")
+    kx = np.array([[1, 0, -1], [2, 0, -2], [1, 0, -1]], dtype=np.float32)
+    ky = kx.T #transpose of kx
+    ix = convolve(image, kx)
+    iy = convolve(image, ky)
+    return ix, iy
+
+def max_filter(image, r):
+    if image.ndim != 2:
+        raise ValueError("Input image must be a 2D array.")
+    padded_image = np.pad(image, ((r, r), (r, r)), mode='constant', constant_values=-np.inf)
+    h, w = image.shape
+    output = np.full((h, w), -np.inf, dtype=np.float32)
+
+    for dy in range(2 * r + 1):
+        for dx in range(2 * r + 1):
+            output = np.maximum(output, padded_image[dy:dy+h, dx:dx+w])
+    return output
