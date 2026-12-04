@@ -63,4 +63,13 @@ for angle in [0, 15, 30, 45]:
     print(angle, "found:", len(found), "within 2px:", (nearest <= 2).sum(), "max distance:", nearest.max())
     draw_points(noisy, found, f"../results/harris_rot_{str(angle)}.png")
 
-
+with open("../results/harris_params.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["k", "threshold_ratio", "n_corners", "time_ms"])
+    for k in [0.04, 0.05, 0.06]:
+        for tr in [0.001, 0.01, 0.05, 0.1]:
+            t0 = time.perf_counter()
+            pts = detect_harris(img1_gray, k=k, threshold_ratio=tr, max_points=100000)
+            ms = (time.perf_counter() - t0) * 1000
+            writer.writerow([k, tr, len(pts), round(ms, 1)])
+            print("k:", k, "threshold_ratio:", tr, "n_corners:", len(pts), "time_ms:", round(ms, 1))
