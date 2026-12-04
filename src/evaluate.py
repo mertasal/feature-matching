@@ -28,13 +28,16 @@ def repeatability(kp1, kp2, H, shape1, shape2, tol=3):
     p2_back = project_points(kp2[:, :2], np.linalg.inv(H))
     in2 = inside_mask(p2_back, shape1)
     p1 = p1[in1]
-    if len(p1) == 0 or len(kp2) == 0:
+    cand = kp2[in2][ :, :2]
+    if len(p1) == 0 or len(cand) == 0:
         return 0.0, 0
 
-    diff = p1[:, None, :] - kp2[None, :, :2]
+    diff = p1[:, None, :] - cand[None, :, :2]
     dist = np.sqrt((diff ** 2).sum(axis=2))
     nearest = dist.min(axis=1)
-    repeated = (nearest <= tol).sum()
+    nearest_idx = dist.argmin(axis=1)
+    matched = nearest <= tol
+    repeated = len(np.unique(nearest_idx[matched]))
     denom = min(in1.sum(), in2.sum())
     return repeated / denom, repeated
 

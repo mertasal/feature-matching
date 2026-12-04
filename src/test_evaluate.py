@@ -1,12 +1,8 @@
 import numpy as np
 import cv2
-from evaluate import read_homography, project_points, inside_mask, repeatability, match_precision
+from evaluate import read_homography, project_points, inside_mask, repeatability, match_precision, image_path
 from scale_space import detect_dog
 from image_utils import load_image, to_grayscale
-
-def image_path(seq, n):
-    ext = ".pgm" if seq == "boat" else ".ppm"
-    return f"../data/oxford/{seq}/img{n}{ext}"
 
 pts = np.array([[10, 20], [100, 50]], dtype=np.float32)
 print(project_points(pts, np.eye(3)))
