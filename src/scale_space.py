@@ -29,3 +29,36 @@ def build_dog_pyramid(gaussian_pyramid):
         dog_pyramid.append(dog_octave)
     return dog_pyramid
 
+def find_extrema(dog_pyr, s = 3, sigma0 = 1.6, contrast_threshold = 0.03, edge_ratio = 10, border = 5):
+    k = 2 ** (1 / s)
+    keypoints = []
+    for o, dog_octave in enumerate(dog_pyr):
+        for i in range(1, s + 1):
+            prev,curr,nxt = dog_octave[i-1], dog_octave[i], dog_octave[i+1]
+            local_max = np.maximum(np.maximum(max_filter(prev, 1), max_filter(curr, 1)), max_filter(nxt, 1))
+            local_min = - np.maximum(np.maximum(max_filter(-prev, 1), max_filter(-curr, 1)), max_filter(-nxt, 1))
+            mask = (((curr == local_max) | (curr == local_min)) & (np.abs(curr) >= contrast_threshold))
+            if border > 0:
+                mask[:border, :] = False
+                mask[-border:, :] = False
+                mask[:, :border] = False
+                mask[:, -border:] = False
+            ys, xs = np.nonzero(mask)
+            dxx = curr[ys, xs + 1] + curr[ys, xs - 1] - 2 * curr[ys, xs]
+            dyy = curr[ys + 1, xs] + curr[ys - 1, xs] - 2 * curr[ys, xs]
+            dxy = (curr[ys + 1, xs + 1] - curr[ys + 1, xs - 1] - curr[ys - 1, xs + 1] + curr[ys - 1, xs - 1]) / 4
+            trace = dxx + dyy
+            det = dxx * dyy - dxy ** 2
+            keep = (det > 0) & ((trace ** 2 * edge_ratio) < ((edge_ratio + 1) ** 2 *det))
+            xs = xs[keep]
+            ys = ys[keep]
+            scale = 2**o
+            sigma = sigma0 * (k ** i) * scale
+            points = np.stack((ys * scale, xs * scale, np.full(len(ys), sigma)), axis=1)
+            keypoints.append(points)
+    return np.concatenate(keypoints).astype(np.float32)
+
+def detect_dog(gray, num_octaves=4, s=3, sigma0=1.6, contrast_threshold=0.03, edge_ratio=10, border=5):
+    gauss = build_gaussian_pyramid(gray, num_octaves, s, sigma0)
+    dog = build_dog_pyramid(gauss)
+    return find_extrema(dog, s, sigma0, contrast_threshold, edge_ratio, border)

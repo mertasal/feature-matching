@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from scale_space import build_gaussian_pyramid, build_dog_pyramid
+from scale_space import build_gaussian_pyramid, build_dog_pyramid, detect_dog
 from image_utils import load_image, to_grayscale
 
 gray = to_grayscale(load_image("../data/oxford/graf/img1.ppm"))
@@ -24,4 +24,26 @@ for i in range(5):
     plt.imshow(dog[0][i], cmap='gray', vmin=-0.05, vmax=0.05)
 
 plt.savefig("../results/scale_space_oct0.png")
+plt.show()
+
+for R in [5, 10, 20]:
+    yy, xx = np.mgrid[0:256, 0:256]
+    disk = np.where(((yy - 128) ** 2 + (xx - 128) ** 2) <= R ** 2, 1.0, 0.0)
+    disk = disk.astype(np.float32)
+    kp = detect_dog(disk)
+    print("R:", R, "expected sigma:", R/np.sqrt(2), "found keypoints:", kp)
+
+kp = detect_dog(gray)
+print("number of keypoints found:", len(kp))
+print("sigmas:", np.unique(kp[:, 2]))
+
+kp_noedge = detect_dog(gray, edge_ratio=1e9)
+print("number of keypoints found with no edge filtering:", len(kp_noedge), "with edge filtering:", len(kp))
+
+plt.figure(figsize=(10, 8))
+plt.imshow(gray, cmap='gray')
+ax = plt.gca()
+for y, x, sigma in kp:
+    ax.add_patch(plt.Circle((x, y), sigma * 3, color='r', fill=False, linewidth=0.8))
+plt.savefig("../results/dog_keypoints_img1.png")
 plt.show()
