@@ -47,3 +47,7 @@ def match_precision(kp1, kp2, matches, H, tol=3):
     err = np.linalg.norm(p1 - kp2[j, :2], axis=1)
     correct = err <= tol
     return correct.mean(), correct.sum(), correct
+
+def image_path(seq, n):
+    ext = ".pgm" if seq == "boat" else ".ppm"
+    return f"../data/oxford/{seq}/img{n}{ext}"
