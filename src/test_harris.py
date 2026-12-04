@@ -1,7 +1,7 @@
 import numpy as np
 from harris import detect_harris
 from image_utils import draw_points, load_image, to_grayscale
-
+import csv,time
 
 def make_checkerboard(n,s):
     idx = np.arange(n*s)//s
@@ -34,3 +34,33 @@ print("Number of corners in img3.ppm:", len(c3))
 
 draw_points(img1_gray, c1, "../results/harris_graf_img1.png")
 draw_points(img3_gray, c3, "../results/harris_graf_img3.png")
+
+def make_rotated_checkerboard(n,s,angle,size):
+    ys,xs = np.mgrid[0:size, 0:size].astype(np.float32)
+    center = (size-1)/2
+    t = np.deg2rad(angle)
+    cos_t, sin_t = np.cos(t), np.sin(t)
+    u = cos_t*(xs-center) + sin_t*(ys-center)
+    v = -sin_t*(xs-center) + cos_t*(ys-center)
+    half_n = n*s/2
+    board = (np.floor((u + half_n)/s) + np.floor((v + half_n)/s))% 2
+    board= board.astype(np.float32)
+    board[(np.abs(u) >= half_n) | (np.abs(v) >= half_n)] = 0.5
+    g = np.arange(1,n)*s-half_n
+    U,V = np.meshgrid(g,g)
+    ex = center + cos_t*U - sin_t*V
+    ey = center + sin_t*U + cos_t*V
+    expected = np.stack((ey.ravel(), ex.ravel()), axis=1)
+    return board, expected
+
+for angle in [0, 15, 30, 45]:
+    board, expected = make_rotated_checkerboard(8, 20, angle, 300)
+    noisy = board + rng.normal(0, 1e-3, board.shape).astype(np.float32)
+    found = detect_harris(noisy)
+    diff= expected[:, None, :] - found[None, :, :2]
+    dist= np.sqrt(np.sum(diff**2, axis=2))
+    nearest =dist.min(axis=1)
+    print(angle, "found:", len(found), "within 2px:", (nearest <= 2).sum(), "max distance:", nearest.max())
+    draw_points(noisy, found, f"../results/harris_rot_{str(angle)}.png")
+
+
