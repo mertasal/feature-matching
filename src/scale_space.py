@@ -29,9 +29,10 @@ def build_dog_pyramid(gaussian_pyramid):
         dog_pyramid.append(dog_octave)
     return dog_pyramid
 
-def find_extrema(dog_pyr, s = 3, sigma0 = 1.6, contrast_threshold = 0.03, edge_ratio = 10, border = 5):
+def find_extrema(dog_pyr, s = 3, sigma0 = 1.6, contrast_threshold = 0.03, edge_ratio = 10, border = 5, max_points = None):
     k = 2 ** (1 / s)
     keypoints = []
+    strengths = []
     for o, dog_octave in enumerate(dog_pyr):
         for i in range(1, s + 1):
             prev,curr,nxt = dog_octave[i-1], dog_octave[i], dog_octave[i+1]
@@ -56,9 +57,15 @@ def find_extrema(dog_pyr, s = 3, sigma0 = 1.6, contrast_threshold = 0.03, edge_r
             sigma = sigma0 * (k ** i) * scale
             points = np.stack((ys * scale, xs * scale, np.full(len(ys), sigma)), axis=1)
             keypoints.append(points)
-    return np.concatenate(keypoints).astype(np.float32)
+            strengths.append(np.abs(curr[ys, xs]))
+    result = np.concatenate(keypoints).astype(np.float32)
+    strength = np.concatenate(strengths).astype(np.float32)
+    if max_points is not None: 
+        order = np.argsort(strength)[::-1][:max_points]
+        result = result[order]
+    return result
 
-def detect_dog(gray, num_octaves=4, s=3, sigma0=1.6, contrast_threshold=0.03, edge_ratio=10, border=5):
+def detect_dog(gray, num_octaves=4, s=3, sigma0=1.6, contrast_threshold=0.03, edge_ratio=10, border=5, max_points=None):
     gauss = build_gaussian_pyramid(gray, num_octaves, s, sigma0)
     dog = build_dog_pyramid(gauss)
-    return find_extrema(dog, s, sigma0, contrast_threshold, edge_ratio, border)
+    return find_extrema(dog, s, sigma0, contrast_threshold, edge_ratio, border, max_points)
