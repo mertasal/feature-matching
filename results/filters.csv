@@ -1,0 +1,5 @@
+setting,n_matches,n_correct,precision
+No Filter,702,307,0.437
+Only Ratio,296,268,0.905
+Only Cross,405,290,0.716
+Ratio and Cross,282,259,0.918

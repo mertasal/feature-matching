@@ -68,8 +68,8 @@ i = m[:, 0].astype(int)
 j = m[:, 1].astype(int)
 
 print("All perm[j] == i (expected True):", np.all(perm[j] == i))
-print("Match count:", len(m), "| expected: 10")
-print("Distances:", m[:, 2], "| expected: all 0.0")
+print("Match count:", len(m), "expected: 10")
+print("Distances:", m[:, 2], "expected: all 0.0")
 
 
 
@@ -88,6 +88,6 @@ H = read_homography("../data/oxford/graf/H1to2p")
 precision, num_correct, correct = match_precision(kp1, kp2, matches, H)
 
 print(f"Matches found: {len(matches)} (correct: {num_correct})")
-print(f"Precision: {precision:.4f} | Ref -> OpenCV SIFT: ~0.92, Random: ~0.001")
+print(f"Precision: {precision:.4f}")
 
 draw_matches(img1, img2, kp1, kp2, matches, "../results/graf_1_2_matches.png", correct=correct)
