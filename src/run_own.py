@@ -5,6 +5,7 @@ from scale_space import detect_dog
 from orientation import assign_orientations
 from descriptor import compute_descriptors
 from matching import match_descriptors, draw_matches
+from export import export_matches
 
 PAIRS = [(1,2), (2,3), (1,3)]
 
@@ -39,6 +40,7 @@ with open("../results/own_matches.csv", "w", newline="") as f:
         n_inl = inliers.sum()
         ratio = n_inl / len(matches)
         draw_matches(grays[a], grays[b], kps[a], kps[b], matches, f"../results/own_matches_{a}_{b}.png", correct = inliers)
+        n_exp = export_matches(f"../results/matches/kilim_{a}_{b}.csv", f"kilim_{a}_{b}", f"own/kilim_{a}.png", f"own/kilim_{b}.png", kps[a], kps[b], matches)
         print(f"Matches between kilim_{a}.png and kilim_{b}.png: {n_inl}/{len(matches)} ({ratio:.2f}). keypoints: {len(kps[a])}, {len(kps[b])}. Zoom: {zoom:.3f}")
         writer.writerow([f"{a}-{b}", len(kps[a]), len(kps[b]), len(matches), n_inl, round(ratio, 3), round(zoom,3)])
 
