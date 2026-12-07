@@ -123,6 +123,7 @@ for name in METHODS:
 plt.title("Scale")
 plt.xlabel("scale")
 plt.ylabel("precision")
+plt.ylim(0, 1.05)
 plt.xticks(SCALES)
 
 plt.tight_layout()
