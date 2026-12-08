@@ -2,7 +2,7 @@ from pathlib import Path
 import numpy as np
 import csv
 
-def export_matches(path, pair_id, img1, img2, kp1, kp2, matches):
+def export_matches(path, pair_id, img1, img2, kp1, kp2, matches, scale=1.0):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     order = np.argsort(matches[:, 2])
     matches = matches[order]
@@ -14,6 +14,11 @@ def export_matches(path, pair_id, img1, img2, kp1, kp2, matches):
     y1 = kp1[i, 0]
     x2 = kp2[j, 1]
     y2 = kp2[j, 0]
+
+    x1 = (x1 + 0.5) * scale - 0.5
+    y1 = (y1 + 0.5) * scale - 0.5
+    x2 = (x2 + 0.5) * scale - 0.5
+    y2 = (y2 + 0.5) * scale - 0.5
 
     with open(path, "w", newline="") as f:
         writer = csv.writer(f)
