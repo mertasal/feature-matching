@@ -7,8 +7,8 @@ from descriptor import compute_descriptors
 from matching import match_descriptors, draw_matches
 from export import export_matches
 
-PAIRS = [(1,2), (2,3), (1,3)]
-PREFIX = "kilim"
+PAIRS = [(1,2), (2,3)]
+PREFIX = "pano"
 N_IMAGES = 3
 
 grays = {}

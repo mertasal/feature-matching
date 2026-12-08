@@ -1,8 +1,8 @@
 import cv2
 from image_utils import load_image
 
-SOURCES = ["IMG_2758.jpeg", "IMG_2759.jpeg", "IMG_2760.jpeg"]
-PREFIX = "kilim"
+SOURCES = ["IMG_1591.JPG", "IMG_1592.JPG", "IMG_1593.JPG"]
+PREFIX = "pano"
 MAX_SIDE = 1024
 
 for k, src in enumerate(SOURCES, 1):
